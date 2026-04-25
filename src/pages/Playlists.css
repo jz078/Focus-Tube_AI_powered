@@ -1,0 +1,132 @@
+/* 🌿 Calm, focus-friendly UI */
+
+.playlists-container {
+  max-width: 850px;
+  margin: 40px auto;
+  padding: 25px;
+  background: #181818;
+  color: #eaeaea;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  font-family: "Inter", sans-serif;
+}
+
+.page-title {
+  font-size: 1.6rem;
+  font-weight: 600;
+  text-align: center;
+  color: #f2f2f2;
+  margin-bottom: 25px;
+}
+
+.create-section {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 25px;
+}
+
+.playlist-input {
+  flex: 1;
+  padding: 10px 12px;
+  border-radius: 6px;
+  border: 1px solid #333;
+  background: #202020;
+  color: #f2f2f2;
+  outline: none;
+  transition: border 0.2s ease;
+}
+
+.playlist-input:focus {
+  border: 1px solid #4aa3ff;
+}
+
+.btn {
+  padding: 8px 14px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 500;
+  background: #2a2a2a;
+  color: #eaeaea;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.btn:hover {
+  background: #333;
+  transform: translateY(-1px);
+}
+
+.create-btn {
+  background: #2f67ff;
+  color: #fff;
+}
+
+.create-btn:hover {
+  background: #2656d8;
+}
+
+.playlist-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.playlist-card {
+  background: #202020;
+  padding: 14px 18px;
+  border-radius: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: background 0.2s ease;
+}
+
+.playlist-card:hover {
+  background: #242424;
+}
+
+.playlist-info {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.playlist-name {
+  font-weight: 600;
+  font-size: 1rem;
+  color: #fafafa;
+}
+
+.playlist-count {
+  font-size: 0.8rem;
+  color: #a0a0a0;
+}
+
+.open-btn {
+  background: #3a3a3a;
+  color: #d6d6d6;
+}
+
+.open-btn:hover {
+  background: #4a4a4a;
+}
+
+.delete-btn {
+  background: #3a3a3a;
+  color: #d46a6a;
+}
+
+.delete-btn:hover {
+  background: #4a4a4a;
+  color: #ff7b7b;
+}
+
+.empty-msg {
+  text-align: center;
+  color: #aaa;
+  margin-top: 40px;
+  font-style: italic;
+}
