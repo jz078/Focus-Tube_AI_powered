@@ -1,5 +1,6 @@
 // src/pages/Home.jsx
 import React, { useEffect, useState } from "react";
+import { GoogleGenerativeAI } from "@google/generative-ai";
 import Player from "../components/Player";
 import Playlist from "../components/Playlist";
 import Timer from "../components/Timer";
@@ -8,12 +9,36 @@ import { useLocalStorage } from "../hooks/useLocalStorage";
 import "./Home.css";
 
 const SUMMARY_PLACEHOLDER = "Summary will appear here...";
-const SUMMARY_API_URL = "http://localhost:4000/api/summary";
 const DEFAULT_QUEUE = [
   { id: "FhI19ZW4ArM", title: "Video FhI19ZW4ArM", channel: "Unknown" },
   { id: "6AfiXy3QIog", title: "Video 6AfiXy3QIog", channel: "Unknown" },
   { id: "6vFTrxXuEMY", title: "Video 6vFTrxXuEMY", channel: "Unknown" },
 ];
+const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
+const genAI = apiKey ? new GoogleGenerativeAI(apiKey) : null;
+const model = genAI?.getGenerativeModel({ model: "gemini-2.5-flash" });
+
+const buildPrompt = ({ title, channel, description }) => `
+You are helping a student study from a YouTube video.
+
+Create a clear, accurate summary using only the information below.
+Return markdown with exactly these sections:
+
+## Key Idea
+- 3 to 5 bullets
+
+## Important Points
+- 5 to 8 bullets
+
+## Study Notes
+- 3 short bullets focused on revision or takeaways
+
+Keep the writing simple, specific, and useful for studying. Do not invent facts.
+
+Video title: ${title}
+Channel: ${channel}
+Description: ${description || "Not available"}
+`.trim();
 
 export default function Home() {
   // Persistent study-session data.
@@ -29,40 +54,6 @@ export default function Home() {
   const [input, setInput] = useState("");
 
   const current = queue[currentIndex];
-
-  const generateSummary = async () => {
-    // Send the current video id to the backend.
-    // The backend handles transcript fetching and Gemini summarization.
-    if (!current?.id) return;
-
-    setLoadingSummary(true);
-    setSummary("Generating summary...");
-
-    try {
-      const response = await fetch(SUMMARY_API_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ videoId: current.id }),
-      });
-
-      const data = await response.json();
-      if (!response.ok) {
-        throw new Error(data?.details || data?.error || "Failed to generate summary");
-      }
-
-      const nextSummary = data?.summary?.trim();
-      if (!nextSummary) {
-        throw new Error("Summary response was empty");
-      }
-
-      setSummary(nextSummary);
-    } catch (error) {
-      console.error("Error generating summary...", error);
-      setSummary(`Unable to generate summary. ${error.message}`);
-    } finally {
-      setLoadingSummary(false);
-    }
-  };
 
   const fetchMetaForId = async (id) => {
     // noembed gives lightweight YouTube metadata without needing
@@ -81,6 +72,41 @@ export default function Home() {
       };
     } catch {
       return { id, title: `Video ${id}`, channel: "Unknown", description: "" };
+    }
+  };
+
+  const generateSummary = async () => {
+    // Frontend-only Gemini flow:
+    // fetch metadata here, build the prompt here, and ask Gemini directly.
+    if (!current?.id) return;
+    if (!model) {
+      setSummary("Unable to generate summary. Missing VITE_GEMINI_API_KEY.");
+      return;
+    }
+
+    setLoadingSummary(true);
+    setSummary("Generating summary...");
+
+    try {
+      const video =
+        current?.description !== undefined && current?.title && current?.channel
+          ? current
+          : await fetchMetaForId(current.id);
+
+      const prompt = buildPrompt(video);
+      const result = await model.generateContent(prompt);
+      const nextSummary = result.response.text().trim();
+
+      if (!nextSummary) {
+        throw new Error("Summary response was empty");
+      }
+
+      setSummary(nextSummary);
+    } catch (error) {
+      console.error("Error generating summary...", error);
+      setSummary(`Unable to generate summary. ${error.message}`);
+    } finally {
+      setLoadingSummary(false);
     }
   };
 
